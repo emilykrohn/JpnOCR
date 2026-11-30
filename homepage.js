@@ -19,37 +19,75 @@ function Navbar() {
     );
 }
 
-function OCR() {
+function Description() {
     return (
         <>
             <p id="example-text">Upload an image from your computer that has Japanese text. It will be turned into text and you will can see the definitions for each word when you hover your mouse over it.</p>
             <img src="example.png" id="example-img" alt="Example of an image the user can upload" width="1000" height="400" />
-            <div id="image-buttons">
-                <form name="upload-form" onSubmit={handleFormSubmit}>
-                    <div>
-                        <label id="image-label" for="file">Choose a file to upload</label>
-                        <input type="file" id="uploaded-image" name="uploaded-image" accept="image/png, image/jpeg" />
-                        <input class="button" type="submit" value="Upload Image" />
-                    </div>
-                </form>
-                <button>Save</button>
-            </div>
-            <div id="card">
-                <div id="content">
-                    <img src="upload-image.png" id="card-img" alt="Sample image" width="600" height="350" />
-                    <div id="card-text"></div>
-                </div>
-            </div>
-            <div id="card">
-                <div id="content">
-                    <div id="definition-title">
-                        <p id="card-word">Word</p>
-                        <p id="card-pos">Part of Speech</p>
-                    </div>
-                    <p id="definition"></p>
-                </div>
-            </div>
         </>
+    );
+}
+
+function OCRButtons() {
+    return (
+        <div id="image-buttons">
+            <form name="upload-form" onSubmit={handleFormSubmit}>
+                <div>
+                    <label id="image-label" for="file">Choose a file to upload</label>
+                    <input type="file" id="uploaded-image" name="uploaded-image" accept="image/png, image/jpeg" />
+                    <input class="button" type="submit" value="Upload Image" />
+                </div>
+            </form>
+            <button>Save</button>
+        </div>
+    );
+}
+
+function ImageCard() {
+    return (
+        <div id="card">
+            <div id="content">
+                <img src="upload-image.png" id="card-img" alt="Sample image" width="600" height="350" />
+                <div id="card-text"></div>
+            </div>
+        </div>
+    );
+}
+
+function DefinitionCard() {
+    return (
+        <div id="card">
+            <div id="content">
+                <div id="definition-title">
+                    <p id="card-word">Word</p>
+                    <p id="card-pos">Part of Speech</p>
+                </div>
+                <p id="definition"></p>
+            </div>
+        </div>
+    );
+}
+
+function OCR() {
+    return (
+        <>
+            <OCRButtons />
+            <ImageCard />
+            <DefinitionCard />
+        </>
+    );
+}
+
+function KanjiCard() {
+    return (
+        <div id="card">
+            <div id="content">
+                <div id="definition-title">
+                    <p id="total-kanji">Total Number of Unique Kanji</p>
+                    <p id="anki-status">Not Connected to Anki</p>
+                </div>
+            </div>
+        </div>
     );
 }
 
@@ -57,14 +95,7 @@ function Anki() {
     return (
         <>
             <button id="connect-to-anki" onClick={connectToAnki}>Connect to Anki</button>
-            <div id="card">
-                <div id="content">
-                    <div id="definition-title">
-                        <p id="total-kanji">Total Number of Unique Kanji</p>
-                        <p id="anki-status">Not Connected to Anki</p>
-                    </div>
-                </div>
-            </div>
+            <KanjiCard />
         </>
     );
 }
@@ -78,11 +109,13 @@ function Footer() {
         </div>
     );
 }
+
 function App() {
     return (
         <>
             <Navbar />
             <div id="homepage-container">
+                <Description />
                 <OCR />
                 <Anki />
             </div>
