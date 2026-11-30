@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { connectToAnki, notKanji } from "./anki.js";
+import { useState } from "react";
 
 function Navbar() {
     return (
@@ -28,7 +29,7 @@ function Description() {
     );
 }
 
-function OCRButtons() {
+function OCRButtons({ handleFormSubmit }) {
     return (
         <div id="image-buttons">
             <form name="upload-form" onSubmit={handleFormSubmit}>
@@ -43,12 +44,13 @@ function OCRButtons() {
     );
 }
 
-function ImageCard() {
+function ImageCard({ text }) {
+    console.log(text);
     return (
         <div id="card">
             <div id="content">
                 <img src="upload-image.png" id="card-img" alt="Sample image" width="600" height="350" />
-                <div id="card-text"></div>
+                <div id="card-text">{text}</div>
             </div>
         </div>
     );
@@ -68,11 +70,11 @@ function DefinitionCard() {
     );
 }
 
-function OCR() {
+function OCR({ cardText, handleFormSubmit }) {
     return (
         <>
-            <OCRButtons />
-            <ImageCard />
+            <OCRButtons handleFormSubmit={handleFormSubmit} />
+            <ImageCard text={cardText} />
             <DefinitionCard />
         </>
     );
@@ -111,12 +113,64 @@ function Footer() {
 }
 
 function App() {
+    const [cardText, setCardText] = useState("");
+    
+    var path = "";
+
+    function determinePartOfSpeechTextColor(pos) {
+        if (pos === "名詞") {
+            return 'red-text';
+        } else if (pos === "助詞") {
+            return 'blue-text';
+        } else if (pos === "動詞") {
+            return "orange-text";
+        } else if (pos === "助動詞") {
+            return "green-text";
+        } else if (pos === "副詞") {
+            return "purple-text";
+        }
+    }
+
+    async function handleFormSubmit(e) {
+        e.preventDefault();
+        // Get the uploaded file from the input element
+        const file = document.getElementById("uploaded-image").files[0];
+        // If no file is uploaded, return early
+        if (!file) return;
+
+        const img = document.getElementById("card-img");
+        img.src = URL.createObjectURL(file);
+
+        // Use Tesseract.js to recognize the text in the image
+        const { data: { text } } = await Tesseract.recognize(file, "jpn");
+        const cleanText = text.replace(/\s+/g, "");
+        kuromoji.builder({ dicPath: "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/" }).build(function (err, tokenizer) {
+            if (err) {
+                console.error(err);
+                return;
+            }
+            path = tokenizer.tokenize(cleanText);
+            console.log(path);
+
+            setCardText(path.map((word) => {
+                const pos = Object.entries(word)[4][1];
+                const text = Object.entries(word)[10][1];
+                const textColor = determinePartOfSpeechTextColor(pos);
+                return (
+                    <span className={`card-word ${textColor}`}>
+                        {text}
+                    </span>
+                )
+            }));
+        });
+    };
+    
     return (
         <>
             <Navbar />
             <div id="homepage-container">
                 <Description />
-                <OCR />
+                <OCR cardText={cardText} handleFormSubmit={handleFormSubmit} />
                 <Anki />
             </div>
             <Footer />
@@ -128,49 +182,6 @@ createRoot(document.getElementById("root")).render(
     <App />
 );
 
-var path = "";
-
-async function handleFormSubmit(e) {
-    e.preventDefault();
-    const cardText = document.getElementById("card-text");
-    cardText.replaceChildren();
-    const file = document.getElementById("uploaded-image").files[0];
-    if (!file) return;
-    const img = document.getElementById("card-img");
-    img.src = URL.createObjectURL(file);
-
-    const { data: { text } } = await Tesseract.recognize(file, "jpn");
-    const cleanText = text.replace(/\s+/g, "");
-    //document.getElementById("card-text").innerText = cleanText;
-    kuromoji.builder({ dicPath: "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/" }).build(function (err, tokenizer) {
-        if (err) {
-            console.error(err);
-            return;
-        }
-        path = tokenizer.tokenize(cleanText);
-        console.log(path);
-
-        for (const word of path) {
-            const newWord = document.createElement('span');
-            const pos = Object.entries(word)[4][1];
-            const text = Object.entries(word)[10][1];
-            newWord.textContent = text;
-            newWord.classList.add('card-word');
-            if (pos === "名詞") {
-                newWord.classList.add('red-text');
-            } else if (pos === "助詞") {
-                newWord.classList.add('blue-text');
-            } else if (pos === "動詞") {
-                newWord.classList.add("orange-text");
-            } else if (pos === "助動詞") {
-                newWord.classList.add("green-text");
-            } else if (pos === "副詞") {
-                newWord.classList.add("purple-text");
-            }
-            document.getElementById("card-text").appendChild(newWord);
-        }
-    });
-};
 
 const res = await fetch("./jmdict-eng-common-3.6.2.json");
 const json = await res.json();
