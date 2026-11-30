@@ -44,12 +44,12 @@ function OCRButtons({ handleFormSubmit }) {
     );
 }
 
-function ImageCard({ text }) {
+function ImageCard({ text, image }) {
     console.log(text);
     return (
         <div id="card">
             <div id="content">
-                <img src="upload-image.png" id="card-img" alt="Sample image" width="600" height="350" />
+                <img src={image} id="card-img" alt="Sample image" width="600" height="350" />
                 <div id="card-text">{text}</div>
             </div>
         </div>
@@ -70,11 +70,11 @@ function DefinitionCard() {
     );
 }
 
-function OCR({ cardText, handleFormSubmit }) {
+function OCR({ cardText, image, handleFormSubmit }) {
     return (
         <>
             <OCRButtons handleFormSubmit={handleFormSubmit} />
-            <ImageCard text={cardText} />
+            <ImageCard text={cardText} image={image} />
             <DefinitionCard />
         </>
     );
@@ -114,6 +114,7 @@ function Footer() {
 
 function App() {
     const [cardText, setCardText] = useState("");
+    const [image, setImage] = useState("");
 
     var path = "";
 
@@ -160,8 +161,7 @@ function App() {
         // If no file is uploaded, return early
         if (!file) return;
 
-        const img = document.getElementById("card-img");
-        img.src = URL.createObjectURL(file);
+        setImage(URL.createObjectURL(file));
 
         // Use Tesseract.js to recognize the text in the image
         const { data: { text } } = await Tesseract.recognize(file, "jpn");
@@ -175,7 +175,7 @@ function App() {
             <Navbar />
             <div id="homepage-container">
                 <Description />
-                <OCR cardText={cardText} handleFormSubmit={handleFormSubmit} />
+                <OCR cardText={cardText} image={image} handleFormSubmit={handleFormSubmit} />
                 <Anki />
             </div>
             <Footer />
