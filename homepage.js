@@ -114,7 +114,7 @@ function Footer() {
 
 function App() {
     const [cardText, setCardText] = useState("");
-    
+
     var path = "";
 
     function determinePartOfSpeechTextColor(pos) {
@@ -131,19 +131,7 @@ function App() {
         }
     }
 
-    async function handleFormSubmit(e) {
-        e.preventDefault();
-        // Get the uploaded file from the input element
-        const file = document.getElementById("uploaded-image").files[0];
-        // If no file is uploaded, return early
-        if (!file) return;
-
-        const img = document.getElementById("card-img");
-        img.src = URL.createObjectURL(file);
-
-        // Use Tesseract.js to recognize the text in the image
-        const { data: { text } } = await Tesseract.recognize(file, "jpn");
-        const cleanText = text.replace(/\s+/g, "");
+    function UpdateCardTextState(cleanText) {
         kuromoji.builder({ dicPath: "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/" }).build(function (err, tokenizer) {
             if (err) {
                 console.error(err);
@@ -163,6 +151,23 @@ function App() {
                 )
             }));
         });
+    }
+
+    async function handleFormSubmit(e) {
+        e.preventDefault();
+        // Get the uploaded file from the input element
+        const file = document.getElementById("uploaded-image").files[0];
+        // If no file is uploaded, return early
+        if (!file) return;
+
+        const img = document.getElementById("card-img");
+        img.src = URL.createObjectURL(file);
+
+        // Use Tesseract.js to recognize the text in the image
+        const { data: { text } } = await Tesseract.recognize(file, "jpn");
+        const cleanText = text.replace(/\s+/g, "");
+
+        UpdateCardTextState(cleanText);
     };
     
     return (
