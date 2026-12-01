@@ -115,8 +115,8 @@ function getWordInfo(kanjiInfo) {
         const definitionText = w[1];
         return (
             <div className="kanji-word">
-                <h2>{wordText}</h2>
-                <p>{definitionText}</p>
+                <h2 className="card-text">{wordText}</h2>
+                <p className="card-text">{definitionText}</p>
             </div>
         )            
     });

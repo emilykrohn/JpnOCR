@@ -105,10 +105,10 @@ function Anki() {
     }
     
     return (
-        <>
+        <div id="anki-container">
             <button id="connect-to-anki" onClick={handleConnectToAnki}>Connect to Anki</button>
             <KanjiCard kanji={kanji} />
-        </>
+        </div>
     );
 }
 
