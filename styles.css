@@ -167,6 +167,16 @@ button{
     margin-top: 30px;
 }
 
+#anki-controls {
+    display: inline-flex;
+    justify-content: space-between;
+    width: 550px;
+}
+
+#remove-text-input {
+    max-width: 200px;
+}
+
 #account-header {
     text-align: center;
 }

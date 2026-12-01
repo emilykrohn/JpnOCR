@@ -96,6 +96,18 @@ function KanjiCard({ kanji }) {
     );
 }
 
+function AnkiControls({ handleConnectToAnki, handleRemoveTextFormSubmit }) {
+    return (
+        <div id="anki-controls">
+            <button id="connect-to-anki" onClick={handleConnectToAnki}>Connect to Anki</button>
+            <form name="remove-text-form" onSubmit={handleRemoveTextFormSubmit}>
+                <input type="text" id="remove-text-input" placeholder="ex: <p>, </p>, <br>" />
+                <input type="submit" id="submit-remove-text" value="Remove Text" />
+            </form>
+        </div>
+    );
+}
+
 function Anki() {
     const [kanji, setKanji] = useState([]);
 
@@ -106,7 +118,7 @@ function Anki() {
     
     return (
         <div id="anki-container">
-            <button id="connect-to-anki" onClick={handleConnectToAnki}>Connect to Anki</button>
+            <AnkiControls handleConnectToAnki={handleConnectToAnki} />
             <KanjiCard kanji={kanji} />
         </div>
     );
