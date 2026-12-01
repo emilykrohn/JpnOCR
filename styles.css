@@ -43,7 +43,7 @@ button{
 
 #homepage-container {
     display: grid;
-    justify-content: center;
+    justify-items: center;
 }
 
 #image-buttons {
@@ -156,6 +156,12 @@ button{
     padding: 20px;
     margin-top: 30px;
     background-image: linear-gradient(to bottom, #B070FF, #8993FF);
+}
+
+#anki-container {
+    display: flex;
+    max-width: 550px;
+    margin-top: 30px;
 }
 
 #account-header {
