@@ -116,7 +116,7 @@ function getWordInfo(kanjiInfo) {
         return (
             <div className="kanji-word">
                 <h2 className="card-text">{wordText}</h2>
-                <p className="card-text">{definitionText}</p>
+                <p className="card-text">{definitionText.replaceAll(/<p>|<\/p>|<br>/g, "")}</p>
             </div>
         )            
     });
