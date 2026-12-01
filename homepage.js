@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { connectToAnki, notKanji } from "./anki.js";
+import { connectToAnki, notKanji, createDisplayKanjiWords } from "./anki.js";
 import { useState } from "react";
 
 function Navbar() {
@@ -80,7 +80,7 @@ function OCR({ cardText, image, handleFormSubmit }) {
     );
 }
 
-function KanjiCard() {
+function KanjiCard({ kanji }) {
     return (
         <div id="card">
             <div id="content">
@@ -88,16 +88,26 @@ function KanjiCard() {
                     <p id="total-kanji">Total Number of Unique Kanji</p>
                     <p id="anki-status">Not Connected to Anki</p>
                 </div>
+                <ul id="kanji-list">
+                    { kanji }
+                </ul>
             </div>
         </div>
     );
 }
 
 function Anki() {
+    const [kanji, setKanji] = useState([]);
+
+    async function handleConnectToAnki() {
+        await connectToAnki();
+        setKanji(createDisplayKanjiWords());
+    }
+    
     return (
         <>
-            <button id="connect-to-anki" onClick={connectToAnki}>Connect to Anki</button>
-            <KanjiCard />
+            <button id="connect-to-anki" onClick={handleConnectToAnki}>Connect to Anki</button>
+            <KanjiCard kanji={kanji} />
         </>
     );
 }

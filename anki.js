@@ -56,6 +56,8 @@ let notKanji = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
     "ワ", "ヲ", "ン", "ッ", "ャ", "ュ", "ョ"
 ];
 
+const kanji = [];
+
 async function main() {
     console.log("Connected to Anki...");
     const result = await invoke('findCards', 6, {query: 'deck:current'});
@@ -66,7 +68,6 @@ async function main() {
         definition: c.fields["Definitions"].value,
     }));
     // [[kanji, [word, definition], [word, definition]], [kanji, [word, definition]]]
-    const kanji = [];
     for (const card of cardInfo) {
         // Gets each character in a word
         for (const char of card["word"]) {
@@ -94,6 +95,33 @@ async function main() {
     console.log(kanji);
 }
 
+function createDisplayKanjiWords() {
+    console.log("testing");
+    return kanji.slice(0, 10).map((k) => {
+        const kanjiChar = k[0];
+        return (
+            <li>
+                <h1>{kanjiChar}</h1>
+                {getWordInfo(k)}
+            </li>
+        );
+    });
+}
+
+function getWordInfo(kanjiInfo) {
+    const word = kanjiInfo.slice(1);
+    return word.map((w) => {
+        const wordText = w[0];
+        const definitionText = w[1];
+        return (
+            <div className="kanji-word">
+                <h2>{wordText}</h2>
+                <p>{definitionText}</p>
+            </div>
+        )            
+    });
+}
+
 async function connectToAnki() {
     const status = document.getElementById("anki-status");
     status.textContent = "Connecting to Anki…";
@@ -106,4 +134,4 @@ async function connectToAnki() {
     }
 }
 
-export { connectToAnki, notKanji };
+export { connectToAnki, notKanji, createDisplayKanjiWords };
