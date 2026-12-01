@@ -169,6 +169,38 @@ function App() {
 
         UpdateCardTextState(cleanText);
     };
+
+    let current_word = "";
+
+    document.addEventListener('mousemove', e => {
+        const element = document.elementFromPoint(e.clientX, e.clientY);
+        if (element && element.nodeName.toLowerCase() === 'span' && element.innerHTML !== current_word) {
+            current_word = element.innerHTML;
+            for (const word of path) {
+                if (Object.entries(word)[10][1] === current_word) {
+                    const pos = Object.entries(word)[4][1];
+                    document.getElementById("card-word").textContent = current_word;
+                    document.getElementById("card-pos").textContent = pos;
+                }
+            }
+            displayDefinition();
+        }
+    })
+
+    function lookup(term) {
+        const wordIndices = index.get(term) || [];
+        return wordIndices.map(i => json.words[i]);
+    }
+
+    function getGlosses(term) {
+        return lookup(term).flatMap(word =>
+            word.sense.flatMap(s => s.gloss.map(g => g.text))
+        );
+    }
+
+    function displayDefinition() {
+        document.getElementById('definition').innerHTML = getGlosses(current_word);
+    }
     
     return (
         <>
@@ -207,35 +239,3 @@ json.words.forEach((word, i) => {
         index.get(reading).push(i);
     }
 });
-
-let current_word = "";
-
-document.addEventListener('mousemove', e => {
-    const element = document.elementFromPoint(e.clientX, e.clientY);
-    if (element && element.nodeName.toLowerCase() === 'span' && element.innerHTML !== current_word) {
-        current_word = element.innerHTML;
-        for (const word of path) {
-            if (Object.entries(word)[10][1] === current_word) {
-                const pos = Object.entries(word)[4][1];
-                document.getElementById("card-word").textContent = current_word;
-                document.getElementById("card-pos").textContent = pos;
-            }
-        }
-        displayDefinition();
-    }
-})
-
-function lookup(term) {
-    const wordIndices = index.get(term) || [];
-    return wordIndices.map(i => json.words[i]);
-}
-
-function getGlosses(term) {
-    return lookup(term).flatMap(word =>
-        word.sense.flatMap(s => s.gloss.map(g => g.text))
-    );
-}
-
-function displayDefinition() {
-    document.getElementById('definition').innerHTML = getGlosses(current_word);
-}
