@@ -108,15 +108,17 @@ function createDisplayKanjiWords() {
     });
 }
 
+
 function getWordInfo(kanjiInfo) {
     const word = kanjiInfo.slice(1);
     return word.map((w) => {
         const wordText = w[0];
         const definitionText = w[1];
+        removeText(definitionText);
         return (
             <div className="kanji-word">
                 <h2 className="card-text">{wordText}</h2>
-                <p className="card-text">{definitionText.replaceAll(/<p>|<\/p>|<br>/g, "")}</p>
+                <p className="card-text">{definitionText.replaceAll(new RegExp(removeText, "g"), "")}</p>
             </div>
         )            
     });

@@ -96,7 +96,13 @@ function KanjiCard({ kanji }) {
     );
 }
 
-function AnkiControls({ handleConnectToAnki, handleRemoveTextFormSubmit }) {
+function AnkiControls({ handleConnectToAnki }) {
+    function handleRemoveTextFormSubmit(e) {
+        e.preventDefault();
+        const removeText = document.getElementById("remove-text-input").value;
+        console.log(removeText);
+    };
+
     return (
         <div id="anki-controls">
             <button id="connect-to-anki" onClick={handleConnectToAnki}>Connect to Anki</button>
