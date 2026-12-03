@@ -96,12 +96,7 @@ function KanjiCard({ kanji }) {
     );
 }
 
-function AnkiControls({ handleConnectToAnki }) {
-    function handleRemoveTextFormSubmit(e) {
-        e.preventDefault();
-        const removeText = document.getElementById("remove-text-input").value;
-        console.log(removeText);
-    };
+function AnkiControls({ handleConnectToAnki, handleRemoveTextFormSubmit }) {
 
     return (
         <div id="anki-controls">
@@ -116,15 +111,23 @@ function AnkiControls({ handleConnectToAnki }) {
 
 function Anki() {
     const [kanji, setKanji] = useState([]);
+    let removeText = "";
+
+    function handleRemoveTextFormSubmit(e) {
+        e.preventDefault();
+        removeText = document.getElementById("remove-text-input").value;
+        setKanji(createDisplayKanjiWords(removeText));
+        console.log(removeText);
+    };
 
     async function handleConnectToAnki() {
         await connectToAnki();
-        setKanji(createDisplayKanjiWords());
+        setKanji(createDisplayKanjiWords(removeText));
     }
     
     return (
         <div id="anki-container">
-            <AnkiControls handleConnectToAnki={handleConnectToAnki} />
+            <AnkiControls handleConnectToAnki={handleConnectToAnki} handleRemoveTextFormSubmit={handleRemoveTextFormSubmit} />
             <KanjiCard kanji={kanji} />
         </div>
     );

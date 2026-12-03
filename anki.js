@@ -95,30 +95,30 @@ async function main() {
     console.log(kanji);
 }
 
-function createDisplayKanjiWords() {
+function createDisplayKanjiWords(removeText) {
     console.log("testing");
     return kanji.slice(0, 10).map((k) => {
         const kanjiChar = k[0];
         return (
             <li>
                 <h1>{kanjiChar}</h1>
-                {getWordInfo(k)}
+                {getWordInfo(k, removeText)}
             </li>
         );
     });
 }
 
-
-function getWordInfo(kanjiInfo) {
+function getWordInfo(kanjiInfo, removeText) {
     const word = kanjiInfo.slice(1);
     return word.map((w) => {
         const wordText = w[0];
-        const definitionText = w[1];
-        removeText(definitionText);
+        let definitionText = w[1];
+        const removals = removeText.split(",").map((text) => text.trim()).filter(Boolean);
+        definitionText = removals.reduce((text, part) => text.replaceAll(part, ""), definitionText);
         return (
             <div className="kanji-word">
                 <h2 className="card-text">{wordText}</h2>
-                <p className="card-text">{definitionText.replaceAll(new RegExp(removeText, "g"), "")}</p>
+                <p className="card-text">{definitionText}</p>
             </div>
         )            
     });
